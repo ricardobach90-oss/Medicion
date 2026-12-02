@@ -842,6 +842,12 @@ function parseKML(text){
   for(var i=0;i<pms.length;i++){
     var pm=pms[i], name='', c=pm.children;
     for(var k=0;k<c.length;k++) if(c[k].localName==='name'){name=c[k].textContent.trim();break;}
+    if(!name){ // nombre desde los datos extendidos (ej.: SimpleData name="potrero")
+      var sd=pm.getElementsByTagName('SimpleData'), pick=null;
+      for(var s=0;s<sd.length;s++){var v=sd[s].textContent.trim(); if(!v) continue; if(!pick) pick=v; if(/potrero|nombre|name|lote|campo|padron/i.test(sd[s].getAttribute('name')||'')){pick=v;break;}}
+      if(!pick){var dd=pm.getElementsByTagName('Data'); for(var q=0;q<dd.length;q++){var vv=dd[q].getElementsByTagName('value')[0]; if(vv&&vv.textContent.trim()){pick=vv.textContent.trim();break;}}}
+      name=pick||'';
+    }
     var polys=[], lines=[], points=[];
     var pe=pm.getElementsByTagName('Polygon');
     for(var a=0;a<pe.length;a++){
