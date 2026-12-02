@@ -945,8 +945,12 @@ function loadFiles(files){
   });
   chain.then(function(){
     if(!all.length){toast('No encontré polígonos, líneas ni puntos en el archivo',4000);refreshList();return;}
-    render(all); fitAll(); toast(all.length+' elemento'+(all.length===1?'':'s')+' cargado'+(all.length===1?'':'s'));
-  }).catch(function(e){toast('Error: '+e.message,4500);refreshList();});
+    window._viaHash=false; render(all); fitAll(); toast(all.length+' elemento'+(all.length===1?'':'s')+' cargado'+(all.length===1?'':'s'));
+  }).catch(function(e){
+    if(window._viaHash) toast('El archivo llegó incompleto por el atajo (probablemente muy grande). Guardalo en Archivos y abrilo con “Abrir”.',7000);
+    else toast('Error: '+e.message,4500);
+    window._viaHash=false; refreshList();
+  });
 }
 var fileInput=document.getElementById('file');
 document.getElementById('bOpen').onclick=function(){fileInput.value='';fileInput.click();};
@@ -1053,7 +1057,7 @@ function loadFromHash(){
     var zip=u[0]===0x50&&u[1]===0x4B;
     var f=new File([u],zip?'compartido.kmz':'compartido.kml');
     history.replaceState(null,'',location.pathname+location.search);
-    loadFiles([f]);
+    window._viaHash=true; loadFiles([f]);
   }catch(e){toast('No pude leer el archivo compartido',4000);}
 }
 loadFromHash();
