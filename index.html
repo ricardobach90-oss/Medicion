@@ -1041,6 +1041,23 @@ document.getElementById('bSave').onclick=function(){
 
 window._bringTop=function(){}; // las capas base van abajo por defecto
 refreshList();
+
+/* ---------- Carga desde la dirección (#d=base64) para el Atajo de iPhone ---------- */
+function loadFromHash(){
+  var h=location.hash||''; if(h.indexOf('#d=')!==0) return;
+  try{
+    var b64=decodeURIComponent(h.slice(3)).replace(/\s/g,'').replace(/-/g,'+').replace(/_/g,'/');
+    while(b64.length%4) b64+='=';
+    var bin=atob(b64), u=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i);
+    var zip=u[0]===0x50&&u[1]===0x4B;
+    var f=new File([u],zip?'compartido.kmz':'compartido.kml');
+    history.replaceState(null,'',location.pathname+location.search);
+    loadFiles([f]);
+  }catch(e){toast('No pude leer el archivo compartido',4000);}
+}
+loadFromHash();
+window.addEventListener('hashchange',loadFromHash);
 })();
 </script>
 </body>
